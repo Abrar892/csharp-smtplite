@@ -192,7 +192,9 @@ public sealed class SmtpSession
         }
 
         _state = State.Data;
-        var ok = await _deliver(_reversePathIsNull ? null : _reversePath, _recipients, data.ToString());
+        // Snapshot the envelope: ResetEnvelope clears _recipients right after
+        // delivery, and the callback must not see its list emptied under it.
+        var ok = await _deliver(_reversePathIsNull ? null : _reversePath, _recipients.ToList(), data.ToString());
         ResetEnvelope();
         _state = State.Greeted;
         await transport.WriteLineAsync(ok ? "250 OK: message accepted" : "451 Requested action aborted: local error", ct);

@@ -85,7 +85,7 @@ internal static class Program
         var store = Store(args);
         IReadOnlyList<EmailMessage> messages;
 
-        var mailboxArg = opts.GetValueOrDefault("--mailbox", positional.FirstOrDefault());
+        var mailboxArg = opts.TryGetValue("--mailbox", out var mb) ? mb : positional.FirstOrDefault();
         if (mailboxArg is not null)
         {
             if (!EmailAddress.TryParse(mailboxArg, out var mailbox) || mailbox is null)

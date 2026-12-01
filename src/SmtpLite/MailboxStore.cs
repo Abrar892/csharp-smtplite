@@ -112,6 +112,7 @@ public sealed class MailboxStore
         return ListAll().Where(m =>
             (m.Subject?.Contains(needle, StringComparison.OrdinalIgnoreCase) ?? false) ||
             (m.HeaderFrom?.Contains(needle, StringComparison.OrdinalIgnoreCase) ?? false) ||
+            (m.From?.ToString().Contains(needle, StringComparison.OrdinalIgnoreCase) ?? false) ||
             m.To.Any(t => t.ToString().Contains(needle, StringComparison.OrdinalIgnoreCase)) ||
             m.Data.Contains(needle, StringComparison.OrdinalIgnoreCase)).ToList();
     }
@@ -119,8 +120,11 @@ public sealed class MailboxStore
     public (int Messages, long Bytes, int Mailboxes) Stats()
     {
         var all = ListAll();
+        // A mailbox is a leaf directory holding message files (domain folders
+        // themselves are not mailboxes).
         var mailboxes = Directory.Exists(_root)
-            ? Directory.EnumerateDirectories(_root, "*", SearchOption.AllDirectories).Count()
+            ? Directory.EnumerateDirectories(_root, "*", SearchOption.AllDirectories)
+                .Count(d => Directory.EnumerateFiles(d, "*.json").Any())
             : 0;
         return (all.Count, all.Sum(m => (long)m.SizeBytes), mailboxes);
     }

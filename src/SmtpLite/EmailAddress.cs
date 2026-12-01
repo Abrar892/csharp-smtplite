@@ -28,7 +28,7 @@ public sealed record EmailAddress(string LocalPart, string Domain)
         var domain = input[(at + 1)..];
 
         if (local.Length == 0 || domain.Length == 0) return false;
-        if (local.Contains(' ') || domain.Contains(' ')) return false;
+        if (domain.Contains(' ')) return false;
         if (domain.StartsWith('.') || domain.EndsWith('.') || domain.Contains("..")) return false;
         if (!domain.Contains('.') && domain.Length < 2) return false;
 
@@ -39,6 +39,7 @@ public sealed record EmailAddress(string LocalPart, string Domain)
         }
         else
         {
+            if (local.Contains(' ')) return false;
             foreach (var c in local)
             {
                 if (!(char.IsLetterOrDigit(c) || "!#$%&'*+-/=?^_`{|}~.".Contains(c))) return false;
