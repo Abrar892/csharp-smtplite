@@ -22,7 +22,7 @@ public sealed class MailboxStore
 
     public string Root => _root;
 
-    public EmailMessage Save(EmailAddress from, EmailAddress to, string data, DateTimeOffset? receivedAt = null)
+    public EmailMessage Save(EmailAddress? from, EmailAddress to, string data, DateTimeOffset? receivedAt = null)
     {
         var id = EmailMessage.ComputeId(from, new[] { to }, data);
         var dir = MailboxDirectory(to);
